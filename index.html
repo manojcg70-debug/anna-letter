@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Anna Letter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-download {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-download:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-clear {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(244, 67, 54, 0.4);
+        }
+        
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            min-height: 200px;
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .message {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+        }
+        
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #1565c0;
+        }
+        
+        .info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📲 QR Code Generator</h1>
+        <p class="subtitle">Anna's Letter - Create and Download QR Codes</p>
+        
+        <div class="input-group">
+            <label for="qrInput">Enter Text or URL:</label>
+            <textarea id="qrInput" placeholder="Enter the text or URL you want to encode in the QR code..."></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-generate" onclick="generateQR()">Generate QR Code</button>
+            <button class="btn-download" onclick="downloadQR()" id="downloadBtn" style="display:none;">Download</button>
+            <button class="btn-clear" onclick="clearQR()">Clear</button>
+        </div>
+        
+        <div class="qr-container">
+            <div id="qrcode">
+                <div class="message">Your QR code will appear here</div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <strong>💡 How to use:</strong>
+            <p>1. Enter any text or URL in the field above<br>
+            2. Click "Generate QR Code"<br>
+            3. Scan with your phone camera or QR code reader<br>
+            4. Click "Download" to save the QR code as an image</p>
+        </div>
+    </div>
+    
+    <script>
+        let qrInstance = null;
+        
+        function generateQR() {
+            const input = document.getElementById('qrInput').value.trim();
+            
+            if (!input) {
+                alert('Please enter some text or a URL!');
+                return;
+            }
+            
+            // Clear previous QR code
+            document.getElementById('qrcode').innerHTML = '';
+            
+            // Generate new QR code
+            qrInstance = new QRCode(document.getElementById('qrcode'), {
+                text: input,
+                width: 250,
+                height: 250,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Show download button
+            document.getElementById('downloadBtn').style.display = 'flex';
+        }
+        
+        function downloadQR() {
+            if (!qrInstance) {
+                alert('Please generate a QR code first!');
+                return;
+            }
+            
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'qrcode.png';
+                link.click();
+            }
+        }
+        
+        function clearQR() {
+            document.getElementById('qrInput').value = '';
+            document.getElementById('qrcode').innerHTML = '<div class="message">Your QR code will appear here</div>';
+            document.getElementById('downloadBtn').style.display = 'none';
+            qrInstance = null;
+        }
+        
+        // Allow Enter key to generate QR code
+        document.getElementById('qrInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && event.ctrlKey) {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>
